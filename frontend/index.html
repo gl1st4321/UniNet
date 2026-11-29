@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>UniNet</title>
+  <link rel="icon" href="/uninet.ico">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body data-theme="violet">
+  <header class="top">
+    <nav aria-label="Разделы">
+      <button class="brand" data-page="overview" aria-label="UniNet — обзор" aria-current="page"><img id="brand-avatar" src="/avatar-violet.webp" alt="" width="30" height="30"><span>UniNet</span></button>
+      <button data-page="vpn">VPN</button>
+      <button data-page="routing">Маршруты</button>
+      <button data-page="zapret-settings">Zapret</button>
+      <button data-page="diagnostics">Диагностика</button>
+      <button data-page="guides">Гайды</button>
+      <button data-page="settings">Настройки</button>
+    </nav>
+    <div class="window-buttons" aria-label="Управление окном">
+      <button type="button" data-window="minimize" aria-label="Свернуть"><span></span></button>
+      <button type="button" data-window="maximize" aria-label="Развернуть"><span></span></button>
+      <button type="button" data-window="close" aria-label="Закрыть"><span></span></button>
+    </div>
+  </header>
+  <div class="workspace-scroll" id="workspace" tabindex="0" role="region" aria-label="Содержимое окна">
+  <main>
+    <section id="overview">
+      <div class="heading"><h1>Подключения</h1><div class="actions">
+        <div class="master-button">
+          <button type="button" id="master-toggle">Включить всё</button>
+          <button type="button" id="master-settings" aria-label="Настроить кнопку «Включить всё»" title="Настроить набор модулей">⚙</button>
+        </div>
+      </div></div>
+      <div class="feature-grid">
+        <article class="feature vpn" data-module-card="vpn">
+          <div class="motif" aria-hidden="true"><i></i><i></i><i></i></div>
+          <canvas class="vpn-flag" id="vpn-flag" width="600" height="408" aria-hidden="true" hidden></canvas>
+          <div class="feature-top"><span class="symbol module-icon module-vpn" aria-hidden="true"><svg><use href="/module-icons.svg#vpn"/></svg></span><span class="pill" id="vpn-state">Отключён</span></div>
+          <div class="feature-text"><h2>VPN UniNet</h2><p id="vpn-summary">Импортируйте ключ или подписку.</p></div>
+          <div class="feature-bottom">
+            <div class="actions"><button class="primary" data-toggle="vpn">Подключить</button><button class="quiet" data-page="vpn">Серверы <span aria-hidden="true">↗</span></button></div>
+            <button type="button" class="ping" id="vpn-ping" data-action="ping" aria-label="Перепроверить пинг VPN" title="Время HTTPS-запроса через VPN" hidden><span>Пинг</span><strong>—</strong></button>
+          </div>
+        </article>
+        <article class="feature zapret" data-module-card="zapret">
+          <div class="motif" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="feature-top"><span class="symbol module-icon" aria-hidden="true"><img src="/flowseal.png" alt="" width="30" height="30"></span><span class="pill" id="zapret-state">Отключён</span></div>
+          <div class="feature-text"><h2>Zapret <span class="version" id="zapret-version"></span></h2><p id="zapret-summary">Flowseal · YouTube и Discord</p></div>
+          <div class="feature-bottom">
+            <div class="actions"><button class="primary" type="button" data-toggle="zapret">Подключить Zapret</button><button class="quiet" data-page="zapret-settings">Настройки</button><button class="quiet bypass" type="button" data-bypass="zapret" aria-label="Zapret в обход VPN" aria-pressed="false" hidden><span aria-hidden="true">↪</span> В обход VPN</button></div>
+          </div>
+        </article>
+      </div>
+      <div class="section-title"><h2>Локальные модули</h2></div>
+      <div class="list">
+        <article class="row" data-module-card="telegram">
+          <span class="app-icon"><img src="/tg-ws.ico" alt="" width="32" height="32"></span><div class="row-text"><h3>TG WS Proxy <span class="version" id="telegram-version"></span></h3><p>Telegram Desktop · 127.0.0.1:1443</p></div>
+          <div class="row-actions"><button class="quiet bypass" type="button" data-bypass="telegram" aria-label="Telegram в обход VPN" aria-pressed="false" hidden><span aria-hidden="true">↪</span> В обход VPN</button><button class="quiet" id="open-telegram" disabled>Открыть Telegram</button><button class="quiet icon" id="copy-telegram" aria-label="Скопировать параметры Telegram" disabled>⧉</button><label class="switch"><input type="checkbox" data-module="telegram" aria-label="TG WS Proxy"><span></span></label></div>
+        </article>
+        <article class="row" data-module-card="dns">
+          <span class="symbol small module-icon module-dns" aria-hidden="true"><svg><use href="/module-icons.svg#dns-ai"/></svg></span>
+          <div class="row-text"><h3>DNS AI</h3><p>Claude · ChatGPT · Gemini</p></div>
+          <div class="row-actions"><button class="quiet" id="open-dns-settings">Настроить</button><label class="switch"><input type="checkbox" data-module="dns" aria-label="DNS AI"><span></span></label></div>
+        </article>
+        <article class="row" id="roblox-card">
+          <span class="symbol small module-icon module-roblox" aria-hidden="true"><svg><use href="/module-icons.svg#roblox-pictures"/></svg></span>
+          <div class="row-text"><h3>Roblox · Картинки</h3><p id="roblox-status">Точечный DNS для иконок и аватарок</p></div>
+          <div class="row-actions"><button type="button" class="quiet" data-action="roblox-check">Проверить картинки</button><label class="switch"><input type="checkbox" id="roblox-route" aria-label="Картинки Roblox"><span></span></label></div>
+          <ul id="roblox-results" class="roblox-results" aria-label="Проверка картинок Roblox" aria-live="polite" hidden></ul>
+        </article>
+        <article class="row" id="rutracker-card">
+          <span class="symbol small module-icon module-rutracker" aria-hidden="true"><svg><use href="/module-icons.svg#rutracker"/></svg></span>
+          <div class="row-text"><h3>RuTracker</h3><p id="rutracker-status">Маршрут для rutracker.org</p></div>
+          <div class="row-actions">
+            <label class="quiet route-check"><input type="checkbox" id="rutracker-zapret"> Через Zapret</label>
+            <label class="quiet route-check"><input type="checkbox" id="rutracker-vpn"> Через VPN</label>
+            <button type="button" class="quiet" id="open-rutracker">Открыть ↗</button>
+          </div>
+        </article>
+        <article class="row" data-module-card="cloudflare">
+          <span class="symbol small module-icon module-cloudflare" aria-hidden="true"><svg><use href="/module-icons.svg#cloudflare"/></svg></span>
+          <div class="row-text"><h3>Cloudflare 1.1.1.1</h3><p>Шифрованный DNS для всех сайтов</p></div>
+          <div class="row-actions"><label class="switch"><input type="checkbox" data-module="cloudflare" aria-label="Cloudflare 1.1.1.1"><span></span></label></div>
+        </article>
+        <article class="row" id="warp-card">
+          <span class="symbol small module-icon module-warp" aria-hidden="true"><svg><use href="/module-icons.svg#warp"/></svg></span>
+          <div class="row-text"><h3>Cloudflare WARP</h3><p id="warp-status">Проверяем клиент Cloudflare</p></div>
+          <div class="row-actions"><button type="button" class="quiet" id="warp-open">Клиент WARP ↗</button><label class="switch" id="warp-switch" hidden><input type="checkbox" id="warp-enabled" aria-label="Cloudflare WARP"><span></span></label></div>
+        </article>
+        <article class="row" data-module-card="proxy">
+          <span class="symbol small module-icon module-proxy" aria-hidden="true"><svg><use href="/module-icons.svg#proxy"/></svg></span>
+          <div class="row-text"><h3>Свой прокси</h3><p>HTTP и SOCKS5 · 127.0.0.1:10809</p></div>
+          <div class="row-actions"><button type="button" class="quiet" id="remote-proxy-guide">На своём сервере ↗</button><button type="button" class="quiet" id="copy-local-proxy" disabled>Скопировать SOCKS5</button><label class="switch"><input type="checkbox" data-module="proxy" aria-label="Свой прокси"><span></span></label></div>
+        </article>
+        <article class="row">
+          <span class="symbol small module-icon module-vless" aria-hidden="true"><svg><use href="/module-icons.svg#vless"/></svg></span>
+          <div class="row-text"><h3>Свой VLESS</h3><p>Настройка XRay Reality через Amnezia</p></div>
+          <div class="row-actions"><button type="button" class="quiet" id="setup-vless">Настроить</button></div>
+        </article>
+      </div>
+    </section>
+    <section id="vpn" hidden>
+      <div class="heading"><h1>Серверы VPN</h1><button class="primary" data-toggle="vpn">Подключить</button></div>
+      <form id="import-form" class="panel">
+        <label for="profile-input"><strong>Добавить подписку или ключ</strong></label>
+        <div class="import-row"><textarea id="profile-input" rows="2" required maxlength="524288" spellcheck="false" placeholder="Вставьте HTTPS-ссылку подписки или ключ сервера"></textarea><button type="submit" class="primary">Импортировать</button><button type="button" class="quiet" id="vpn-file">Из файла</button></div>
+        <details class="import-guide"><summary>Как подключить VPN прямо в UniNet</summary>
+          <p>После импорта выберите сервер в списке ниже и нажмите «Подключить VPN».</p>
+          <p>Если поставщик выдаёт отдельные ключи серверов, их тоже можно вставить сюда. UniNet поддерживает VLESS, VMess, Shadowsocks, Trojan, Hysteria2, TUIC, WireGuard и JSON sing-box.</p>
+        </details>
+        <div class="import-help" id="import-help" hidden>
+          <div id="encrypted-subscription" hidden>
+            <h3 id="happ-import-title">Зашифрованная ссылка Happ</h3>
+            <p class="secondary" id="happ-import-status" role="status">UniNet может прочитать совместимую ссылку через hpwnr.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="quiet" id="open-subscription-page">Открыть ссылку в браузере ↗</button>
+            <button type="button" class="primary" id="install-hpwnr" hidden>Подключить hpwnr и повторить</button>
+            <button type="button" class="quiet" id="copy-provider-request" hidden>Скопировать запрос поставщику</button>
+            <button type="button" class="quiet" id="encrypted-proxy" hidden>Использовать запущенный Happ</button>
+            <button type="button" class="quiet" id="encrypted-external" hidden>Только локальные модули · внешний TUN</button>
+          </div>
+        </div>
+      </form>
+      <div class="section-title"><h2>Серверы и подписки</h2><div class="actions" id="vpn-tools" hidden>
+        <button class="quiet" data-action="refresh-subscription" id="refresh-all-subscriptions">Обновить подписки</button>
+        <button class="quiet" data-action="ping-profiles">Измерить пинг</button>
+        <button class="quiet" data-action="select-fastest">Выбрать быстрый</button>
+      </div></div>
+      <div id="vpn-empty" class="empty">Добавьте подписку или ключ, чтобы появились серверы.</div>
+      <section class="vpn-server-group" id="subscription-group" aria-labelledby="subscriptions-title" hidden>
+        <h3 id="subscriptions-title">Подписки</h3>
+        <div id="subscriptions" class="list"></div>
+      </section>
+      <section class="vpn-server-group" id="standalone-group" aria-labelledby="standalone-title" hidden>
+        <h3 id="standalone-title">Отдельные серверы</h3>
+        <div id="profiles" class="list"></div>
+      </section>
+      <details class="panel vpn-panel" id="vpn-extra">
+        <summary>Дополнительно</summary>
+      <details class="vpn-panel" id="external-panel">
+        <summary>Внешний туннель</summary>
+        <p class="secondary">Подходит, если VPN уже запущен в другом приложении. Выбор сервера остаётся во внешнем клиенте. Для маршрутов UniNet включите там режим Proxy и укажите его локальный порт.</p>
+        <form class="actions external-form" id="external-form">
+          <select id="external-protocol" aria-label="Тип прокси"><option value="socks5">SOCKS5</option><option value="http">HTTP</option><option value="https">HTTPS</option></select>
+          <input id="external-port" aria-label="Порт локального прокси" type="number" min="1" max="65535" value="10808" required>
+          <input id="external-name" aria-label="Название внешнего туннеля" maxlength="80" value="Happ (локальный порт)">
+          <button type="submit" class="quiet strong">Добавить 127.0.0.1</button>
+        </form>
+        <div class="actions external-actions"><button type="button" class="quiet" id="external-mode">Внешний VPN без TUN UniNet</button><span id="external-status" class="secondary"></span></div>
+      </details>
+      <details class="vpn-panel" id="sources-panel"><summary>Источники подписок</summary><p class="secondary">В боте или кабинете поставщика выбирайте «Другое», v2rayN, Hiddify или sing-box.</p><div id="subscription-sources" class="list"></div></details>
+      </details>
+    </section>
+    <section id="routing" hidden>
+      <div class="heading"><div><h1>Маршруты</h1><p>Настройте подключение для приложений и сайтов.</p></div><button class="quiet strong" data-toggle="vpn">Подключить VPN</button></div>
+      <div class="route-save-bar">
+        <p id="route-save-status" role="status">Загружаем маршруты…</p>
+        <button class="primary" id="save-routes" type="button" aria-describedby="route-save-status" disabled>Сохранить маршруты</button>
+      </div>
+      <div class="panel route-mode-panel">
+        <label class="field"><strong>Режим VPN</strong><select id="route-mode" aria-describedby="route-mode-hint">
+          <option value="selected">Только выбранные приложения</option>
+          <option value="excluded">Все, кроме выбранных</option>
+          <option value="all">Все приложения</option>
+        </select></label>
+        <p class="secondary" id="route-mode-hint"></p>
+      </div>
+      <div class="section-title"><h2>Приложения</h2><div class="actions">
+        <div class="segmented" aria-label="Вид маршрутов">
+          <button type="button" data-route-view="list" aria-pressed="true">Список</button>
+          <button type="button" data-route-view="matrix" aria-pressed="false">Матрица</button>
+        </div><button class="quiet" id="choose-app">Добавить .exe</button>
+      </div></div>
+      <div class="route-workspace" id="route-workspace" data-view="list">
+        <aside class="app-catalog panel" aria-label="Каталог программ">
+          <h3 class="catalog-title">Каталог Windows</h3>
+          <div class="catalog-tools">
+            <div class="segmented" aria-label="Источник программ">
+              <button type="button" data-catalog-view="open" aria-pressed="true">Открытые</button>
+              <button type="button" data-catalog-view="all" aria-pressed="false">Все программы</button>
+            </div>
+            <button type="button" class="quiet" id="refresh-catalog" aria-label="Обновить список программ" title="Обновить список программ">↻</button>
+          </div>
+          <label for="search-catalog" class="visually-hidden">Поиск программ</label>
+          <input id="search-catalog" type="search" placeholder="Поиск программ" autocomplete="off">
+          <div id="catalog-apps" class="catalog-items" aria-live="polite"></div>
+        </aside>
+        <div id="apps" class="list" aria-label="Настроенные приложения"></div>
+        <div class="route-board" id="route-board" hidden aria-label="Матрица маршрутов"></div>
+      </div>
+      <p class="secondary route-note" id="route-note" hidden>Zapret использует прямой маршрут. Фильтрация действует, пока модуль запущен.</p>
+      <div class="section-title"><h2>Правила для сайтов</h2></div>
+      <div class="panel">
+        <div class="rule-toggles">
+          <label><input type="checkbox" id="direct-ru"> Домены .ru и .рф напрямую</label>
+          <label><input type="checkbox" id="ai-proxy"> Нейросети через VPN</label>
+          <label><input type="checkbox" id="games-direct"> Steam и CS2 напрямую</label>
+          <label><input type="checkbox" id="twitch-proxy"> Twitch 1080p / 1440p <span class="secondary">· API через VPN, видео напрямую</span></label>
+        </div>
+        <form class="actions domain-form" id="domain-form">
+          <input id="domain-name" type="text" maxlength="253" placeholder="example.com" aria-label="Домен" spellcheck="false" required>
+          <select id="domain-route" aria-label="Маршрут домена"><option value="direct">Напрямую</option><option value="vpn">Через VPN</option></select>
+          <button class="quiet" type="submit">Добавить правило</button>
+        </form>
+        <div id="domain-rules" class="list"></div>
+      </div>
+    </section>
+    <section id="zapret-settings" hidden>
+      <div class="heading"><h1>Zapret</h1></div>
+      <div class="panel">
+        <h2>Стратегия Flowseal</h2>
+        <div class="actions strategy-actions">
+          <select id="zapret-strategy" aria-label="Стратегия Zapret" disabled></select>
+          <button class="quiet" type="button" id="apply-zapret-strategy">Применить</button>
+          <button class="quiet" type="button" data-action="zapret-strategies" id="load-strategies">Загрузить стратегии</button>
+        </div>
+        <div class="actions strategy-actions">
+          <button class="primary" data-action="test-quick">Быстрая проверка</button>
+          <button class="quiet" data-action="test">Проверить все</button>
+        </div>
+        <div id="zapret-progress" class="test-progress" hidden>
+          <p class="secondary" id="zapret-progress-label" role="status"></p>
+          <progress aria-labelledby="zapret-progress-label"></progress>
+        </div>
+      </div>
+      <div class="section-title"><h2>Фильтры</h2></div>
+      <form class="panel" id="zapret-options">
+        <div class="zapret-fields">
+          <label class="field"><strong>Game Filter</strong><select id="zapret-game">
+            <option value="disabled">Выключен</option><option value="all">TCP и UDP</option><option value="tcp">Только TCP</option><option value="udp">Только UDP</option>
+          </select></label>
+          <label class="field"><strong>IPSet</strong><select id="zapret-ipset">
+            <option value="none">Выключен</option><option value="loaded">Из списка</option><option value="any">Все IP</option>
+          </select></label>
+        </div>
+        <div class="actions section-actions"><button class="primary" id="save-zapret-options">Применить фильтры</button></div>
+      </form>
+      <div class="section-title"><h2>Списки</h2></div>
+      <div class="panel editor">
+        <div class="actions">
+          <select id="zapret-list" aria-label="Файл списка Zapret">
+            <option>list-general.txt</option><option>list-google.txt</option><option>list-exclude.txt</option>
+            <option>list-general-user.txt</option><option>list-exclude-user.txt</option><option>ipset-all.txt</option>
+            <option>ipset-exclude.txt</option><option>ipset-exclude-user.txt</option>
+          </select>
+          <button class="quiet" type="button" id="open-zapret-list">Открыть список</button>
+        </div>
+        <div id="zapret-document" hidden>
+          <label for="zapret-text" id="zapret-list-label"></label>
+          <textarea id="zapret-text" rows="12" spellcheck="false" wrap="off" maxlength="786432"></textarea>
+          <div class="actions"><button class="primary" id="save-zapret-list">Сохранить список</button><button class="quiet" id="discard-zapret-edits">Отменить правки</button><button class="quiet" id="reset-zapret-list">Вернуть список Flowseal</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="diagnostics" hidden>
+      <div class="heading"><div><h1>Диагностика</h1><p>Проверка доступности сервисов и локальных модулей.</p></div><button class="primary" data-action="diagnostics">Запустить проверку</button></div>
+      <div id="checks" class="list"></div>
+      <details class="panel vpn-panel" id="legacy-panel">
+        <summary>Чистка старых обходов</summary>
+        <p class="secondary">Проверка ищет сторонние службы GoodbyeDPI, Zapret и драйверы WinDivert. Перед чисткой отключите Zapret в UniNet.</p>
+        <div class="actions section-actions"><button class="quiet" data-action="conflict-scan">Найти службы</button></div>
+        <div id="legacy-conflicts" class="list"></div>
+        <div class="actions section-actions" id="legacy-actions" hidden>
+          <button type="button" class="quiet" id="stop-legacy">Остановить</button>
+          <button type="button" class="quiet danger" id="delete-legacy">Удалить службы…</button>
+        </div>
+        <p class="secondary">Если Защитник Windows блокирует WinDivert, исключение для папки UniNet можно задать вручную в «Безопасности Windows».</p>
+        <div class="actions section-actions"><button type="button" class="quiet" id="open-defender">Открыть Безопасность Windows ↗</button></div>
+      </details>
+      <div class="section-title"><h2>Обновления Zapret</h2></div>
+      <div class="panel update-panel">
+        <label class="field"><strong>Обновлять автоматически</strong><span class="switch"><input type="checkbox" id="auto-update"><span></span></span></label>
+        <div class="actions"><button class="quiet" data-action="update">Проверить обновление</button><button class="quiet" data-action="rollback">Вернуть предыдущую версию</button></div>
+      </div>
+      <div class="actions section-actions">
+        <button class="quiet" type="button" id="copy-report">Скопировать отчёт</button>
+        <button class="quiet" type="button" id="reset-network">Сбросить сеть UniNet</button>
+      </div>
+    </section>
+    <section id="guides" hidden>
+      <div class="heading"><h1>Гайды</h1></div>
+      <div class="guide-layout"><nav class="panel guide-toc" id="guide-toc" aria-label="Содержание гайдов" hidden></nav><article class="panel guide-body" id="guide-body" tabindex="0" aria-label="Текст гайдов"></article></div>
+    </section>
+    <section id="settings" hidden>
+      <div class="heading"><h1>Настройки</h1></div>
+      <div class="panel settings-panel">
+        <h2>Окно и запуск</h2>
+        <label class="field">Запускать вместе с Windows <span class="switch"><input type="checkbox" id="startup-enabled" disabled><span></span></span></label>
+        <label class="field">Сворачивать в трей при закрытии <span class="switch"><input type="checkbox" id="tray-close" disabled><span></span></span></label>
+        <label class="field">При ручном запуске открывать в трее <span class="switch"><input type="checkbox" id="tray-start" disabled><span></span></span></label>
+        <label class="field">Тема <select id="theme"><option value="violet">Фиолетовая</option><option value="ocean">Океан</option><option value="graphite">Графит</option></select></label>
+        <label class="field">Флаг страны на карточке VPN <span class="switch"><input type="checkbox" id="flag-enabled" checked><span></span></span></label>
+      </div>
+      <form class="panel hotkey-settings" id="hotkey-form">
+        <h2>Быстрое управление</h2>
+        <p class="secondary">Сочетание открывает и закрывает панель. Клавиши 1–4 переключают модули.</p>
+        <div class="actions">
+          <input id="quick-hotkey" aria-label="Горячая клавиша панели" placeholder="Нажмите сочетание" readonly disabled>
+          <button type="submit" class="primary" id="save-hotkey" disabled>Сохранить</button>
+          <button type="button" class="quiet" id="reset-hotkey" disabled>По умолчанию</button>
+        </div>
+        <p class="secondary" id="hotkey-status" role="status"></p>
+      </form>
+      <details class="panel settings-panel" id="dns-settings">
+        <summary>DNS AI</summary>
+        <form id="dns-form">
+          <label class="field">Профиль <select id="dns-profile"><option value="ai">Только AI</option><option value="adblock">AI + блокировка рекламы</option><option value="all">Полный шифрованный DoH</option></select></label>
+          <label class="field">Резервный DoH <span class="switch"><input type="checkbox" id="dns-backup" checked><span></span></span></label>
+          <label class="dns-domains-label" for="dns-domains">Дополнительные домены DNS AI <span class="secondary">· по одному на строку</span></label>
+          <textarea id="dns-domains" rows="3" placeholder="example.com" spellcheck="false" maxlength="16384"></textarea>
+          <div class="actions section-actions"><button class="primary" id="save-dns-settings">Сохранить настройки DNS</button></div>
+        </form>
+      </details>
+      <form class="panel automation" id="autopilot-form">
+        <div class="field"><h2>Автопилот</h2><label class="switch"><input type="checkbox" id="autopilot" aria-label="Автопилот"><span></span></label></div>
+        <div class="rule-toggles">
+          <label><input type="checkbox" id="auto-zapret"> Zapret для Discord, Roblox и приложений из колонки Zapret</label>
+          <label><input type="checkbox" id="auto-telegram"> TG WS Proxy при запуске Telegram Desktop</label>
+          <label><input type="checkbox" id="auto-games"> Steam и CS2 в обход VPN</label>
+        </div>
+        <p class="secondary" id="autopilot-status"></p>
+        <div class="actions section-actions"><button class="primary" id="save-autopilot">Сохранить автопилот</button></div>
+      </form>
+    </section>
+  </main>
+  </div>
+  <footer class="bottom"><div class="health" id="service-status" role="status"><span class="dot"></span><span>Проверяем службу Windows</span></div><span class="credit">by gl1st4321</span><span id="active-status">UniNet</span></footer>
+  <aside class="notice" id="notice-card" hidden>
+    <p id="notice" role="status"></p>
+    <button type="button" id="cancel-import" hidden>Отменить</button>
+    <button type="button" id="notice-close" aria-label="Закрыть уведомление">×</button>
+  </aside>
+  <dialog id="vless-dialog" aria-labelledby="vless-title">
+    <h2 id="vless-title">Свой VLESS через Amnezia</h2>
+    <ol class="vless-steps">
+      <li>Возьмите Linux-сервер с публичным IPv4 и SSH-доступом. AmneziaVPN бесплатна. Стоимость сервера зависит от хостинга.</li>
+      <li>В AmneziaVPN добавьте собственный сервер и установите XRay VLESS Reality.</li>
+      <li>В меню «Поделиться» экспортируйте клиентский файл XRay Reality в JSON или скопируйте ключ VLESS. Импортируйте его в UniNet.</li>
+    </ol>
+    <form method="dialog" class="actions dialog-actions">
+      <button type="button" class="quiet" id="amnezia-guide">Инструкция Amnezia ↗</button>
+      <button value="import" class="primary">К импорту</button>
+      <button value="close" class="quiet">Закрыть</button>
+    </form>
+  </dialog>
+  <dialog id="master-dialog" aria-labelledby="master-title">
+    <form id="master-form">
+      <h2 id="master-title">Что включать вместе</h2>
+      <p class="secondary">Кнопка на главном экране переключает выбранные модули.</p>
+      <div class="master-checks">
+        <label><input type="checkbox" value="zapret"> Zapret</label>
+        <label><input type="checkbox" value="telegram"> TG WS Proxy</label>
+        <label><input type="checkbox" value="dns"> DNS AI</label>
+        <label><input type="checkbox" value="vpn"> VPN UniNet</label>
+      </div>
+      <div class="actions dialog-actions"><button type="button" class="quiet" id="cancel-master">Отмена</button><button class="primary" id="save-master">Сохранить</button></div>
+      <p id="master-error" class="secondary" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="legacy-dialog" aria-labelledby="legacy-title">
+    <form method="dialog">
+      <h2 id="legacy-title">Удалить выбранные службы?</h2>
+      <p class="secondary" id="legacy-selection"></p>
+      <div class="actions dialog-actions"><button class="quiet" value="cancel" autofocus>Отмена</button><button class="quiet danger" value="delete">Удалить</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

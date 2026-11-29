@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>UniNet · Быстрое управление</title>
+  <link rel="icon" href="/uninet.ico">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/quick.css">
+  <script src="/quick.js" defer></script>
+</head>
+<body class="quick-panel" data-theme="violet">
+  <header class="quick-heading">
+    <img src="/uninet.ico" alt="" width="32" height="32">
+    <h1>Быстрое управление</h1>
+    <button class="quiet quick-close" type="button" aria-label="Закрыть">×</button>
+  </header>
+  <main class="quick-list" aria-label="Модули">
+    <button class="quick-module" type="button" data-module="vpn" disabled><kbd>1</kbd><b>VPN UniNet</b><span>…</span></button>
+    <button class="quick-module" type="button" data-module="zapret" disabled><kbd>2</kbd><b>Zapret</b><span>…</span></button>
+    <button class="quick-module" type="button" data-module="telegram" disabled><kbd>3</kbd><b>TG WS Proxy</b><span>…</span></button>
+    <button class="quick-module" type="button" data-module="dns" disabled><kbd>4</kbd><b>DNS AI</b><span>…</span></button>
+  </main>
+  <footer class="quick-footer">
+    <p id="quick-status" role="status">Проверяем службу Windows…</p>
+    <span id="quick-binding"></span>
+  </footer>
+</body>
+</html>

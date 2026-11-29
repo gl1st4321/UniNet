@@ -1,0 +1,6 @@
+/dist/
+/.playwright-mcp/
+/TZ.md
+/photo_*.jpg
+*.exe
+*.syso

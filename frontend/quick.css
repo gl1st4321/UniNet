@@ -1,0 +1,14 @@
+body.quick-panel { display: flex; flex-direction: column; min-width: 0; gap: 12px; padding: 15px; overflow: auto; background: radial-gradient(ellipse at top right, var(--wash), var(--chrome) 74%); }
+.quick-heading { display: flex; align-items: center; gap: 9px; }
+.quick-heading h1 { flex: 1; font-size: 19px; line-height: 1.15; font-weight: 660; letter-spacing: -.025em; }
+.quick-close.quiet { min-height: 31px; width: 32px; padding: 0; font-size: 20px; }
+.quick-list { width: auto; padding: 0; margin: 0; display: grid; gap: 7px; }
+.quick-module { min-height: 43px; padding: 6px 9px; border-radius: 10px; display: grid; grid-template-columns: 27px minmax(0,1fr) auto; align-items: center; gap: 9px; text-align: start; border: 1px solid var(--line); color: var(--text); background: var(--panel); }
+.quick-module:hover:not(:disabled) { border-color: var(--accent); }
+.quick-module[aria-pressed=true] { border-color: var(--glow); background: var(--wash); }
+.quick-module kbd { display: grid; place-items: center; height: 26px; border-radius: 6px; color: var(--accent); background: var(--chrome); border: 1px solid var(--glow); }
+.quick-module span, .quick-footer { color: var(--muted); font-size: 12px; }
+.quick-module[aria-pressed=true] span { color: var(--good); }
+.quick-footer { display: grid; gap: 3px; line-height: 1.25; }
+#quick-status { overflow-wrap: anywhere; }
+#quick-binding { color: var(--accent); }

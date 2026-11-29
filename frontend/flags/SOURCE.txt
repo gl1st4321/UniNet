@@ -1,0 +1,3 @@
+Country flags from Wikimedia Commons via https://github.com/hampusborgos/country-flags.
+The upstream project identifies the flag artwork as public domain.
+Rendered as 400-pixel-wide PNG files for the UniNet VPN card.

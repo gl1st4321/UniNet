@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Proton VPN",
+    "compatibility": "WireGuard .conf",
+    "description": "Скачайте конфигурацию в личном кабинете и вставьте её текст.",
+    "url": "https://protonvpn.com/support/wireguard-configurations"
+  },
+  {
+    "name": "Cloudflare WARP",
+    "compatibility": "SOCKS5 / HTTPS",
+    "description": "Укажите порт из Local proxy в разделе «Внешний туннель».",
+    "url": "https://developers.cloudflare.com/warp-client/warp-modes/#local-proxy"
+  },
+  {
+    "name": "Свой сервер sing-box",
+    "compatibility": "JSON / ссылки",
+    "description": "Импортируйте совместимый исходящий профиль или ключ своего сервера.",
+    "url": "https://sing-box.sagernet.org/manual/proxy/client/"
+  }
+]
