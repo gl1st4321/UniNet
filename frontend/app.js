@@ -646,6 +646,7 @@ function renderControls() {
   for (const button of $$("[data-catalog-add]")) button.disabled = blocked || !!routeEntry(button.dataset.catalogAdd);
   $("#zapret-game").disabled = blocked;
   $("#zapret-ipset").disabled = blocked;
+  $("#zapret-spotify-covers").disabled = blocked;
   $("#save-zapret-options").disabled = blocked || !zapretOptionsDirty;
   $("#zapret-strategy").disabled = blocked || !state.strategies?.length;
   $("#apply-zapret-strategy").disabled = blocked || !state.strategies?.length || $("#zapret-strategy").value === state.strategy;
@@ -910,6 +911,7 @@ function applyState(next) {
   if (!zapretOptionsDirty) {
     $("#zapret-game").value = state.zapret?.game || "disabled";
     $("#zapret-ipset").value = state.zapret?.ipset || "none";
+    $("#zapret-spotify-covers").checked = !!state.zapret?.spotifyCovers;
   }
   if (!routesDirty) {
     draft = [...(state.routing.apps || [])];
@@ -1541,12 +1543,16 @@ $("#copy-report").addEventListener("click", async () => {
 $("#reset-network").addEventListener("click", () => {
   void perform({ action: "network-reset" });
 });
-for (const selector of ["#zapret-game", "#zapret-ipset"]) {
+for (const selector of ["#zapret-game", "#zapret-ipset", "#zapret-spotify-covers"]) {
   $(selector).addEventListener("change", () => { zapretOptionsDirty = true; renderControls(); });
 }
 $("#zapret-options").addEventListener("submit", event => {
   event.preventDefault();
-  const zapret = { game: $("#zapret-game").value, ipset: $("#zapret-ipset").value };
+  const zapret = {
+    game: $("#zapret-game").value,
+    ipset: $("#zapret-ipset").value,
+    spotifyCovers: $("#zapret-spotify-covers").checked,
+  };
   void perform({ action: "zapret-options", zapret }, () => { zapretOptionsDirty = false; });
 });
 $("#zapret-list").addEventListener("change", () => { setZapretDocument(null); renderControls(); });

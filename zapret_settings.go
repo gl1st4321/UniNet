@@ -15,6 +15,7 @@ import (
 const maxZapretList = 768 << 10
 const ipsetNone = "203.0.113.113/32\n"
 const ruTrackerHost = "rutracker.org"
+const spotifyCoverHost = "i.scdn.co"
 
 var editableZapretLists = []string{
 	"list-general.txt", "list-google.txt", "list-exclude.txt",
@@ -23,9 +24,10 @@ var editableZapretLists = []string{
 }
 
 type zapretOptions struct {
-	Game      string `json:"game"`
-	IPSet     string `json:"ipset"`
-	RuTracker bool   `json:"ruTracker,omitempty"`
+	Game          string `json:"game"`
+	IPSet         string `json:"ipset"`
+	RuTracker     bool   `json:"ruTracker,omitempty"`
+	SpotifyCovers bool   `json:"spotifyCovers,omitempty"`
 }
 
 type zapretSettings struct {
@@ -145,12 +147,12 @@ func prepareZapretLists(dir string, s zapretSettings) (string, error) {
 				}
 			}
 		}
-		if file == "list-general-user.txt" && s.RuTracker {
-			present := slices.ContainsFunc(strings.Split(string(content), "\n"), func(line string) bool {
-				return strings.EqualFold(strings.TrimSpace(line), ruTrackerHost)
-			})
-			if !present {
-				content = append(content, []byte("\n"+ruTrackerHost+"\n")...)
+		if file == "list-general-user.txt" {
+			if s.RuTracker {
+				content = addZapretHost(content, ruTrackerHost)
+			}
+			if s.SpotifyCovers {
+				content = addZapretHost(content, spotifyCoverHost)
 			}
 		}
 		path := filepath.Join(lists, file)
@@ -162,6 +164,18 @@ func prepareZapretLists(dir string, s zapretSettings) (string, error) {
 		}
 	}
 	return lists, nil
+}
+
+func addZapretHost(content []byte, host string) []byte {
+	for _, line := range bytes.Split(content, []byte("\n")) {
+		if strings.EqualFold(strings.TrimSpace(string(line)), host) {
+			return content
+		}
+	}
+	if len(content) > 0 && content[len(content)-1] != '\n' {
+		content = append(content, '\n')
+	}
+	return append(content, host+"\n"...)
 }
 
 func (e *engine) readZapretList(name string) (zapretDocument, error) {

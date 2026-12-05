@@ -64,14 +64,26 @@ func TestZapretSettingsFilesAndPorts(t *testing.T) {
 	options.Overrides["list-general-user.txt"] = "my-domain.example\n"
 	for _, enabled := range []bool{true, false} {
 		options.RuTracker = enabled
+		options.SpotifyCovers = enabled
 		effective, err := prepareZapretLists(dir, options)
 		if err != nil {
 			t.Fatal(err)
 		}
 		text, err := os.ReadFile(filepath.Join(effective, "list-general-user.txt"))
-		if err != nil || strings.Contains(string(text), ruTrackerHost) != enabled || !strings.Contains(string(text), "my-domain.example") {
-			t.Fatalf("incorrect managed RuTracker list for enabled=%v: %q, %v", enabled, text, err)
+		if err != nil || strings.Contains(string(text), ruTrackerHost) != enabled ||
+			strings.Contains(string(text), spotifyCoverHost) != enabled || !strings.Contains(string(text), "my-domain.example") {
+			t.Fatalf("incorrect managed list for enabled=%v: %q, %v", enabled, text, err)
 		}
+	}
+	options.SpotifyCovers = true
+	options.Overrides["list-general-user.txt"] = "I.SCDN.CO\r\n"
+	effective, err := prepareZapretLists(dir, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	userList, err := os.ReadFile(filepath.Join(effective, "list-general-user.txt"))
+	if err != nil || string(userList) != options.Overrides["list-general-user.txt"] {
+		t.Fatalf("existing Spotify entry was changed: %q, %v", userList, err)
 	}
 	original, err := os.ReadFile(filepath.Join(lists, "list-general.txt"))
 	if err != nil || string(original) != seed[filepath.Join(lists, "list-general.txt")] {
