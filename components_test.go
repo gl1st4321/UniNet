@@ -303,7 +303,11 @@ func TestOfficialZapretStrategies(t *testing.T) {
 	}
 	for _, candidate := range candidates {
 		t.Run(candidate, func(t *testing.T) {
-			if _, err := zapretArguments(dir, filepath.Join(dir, "lists"), candidate, zapretSettings{}); err != nil {
+			executable, _, err := zapretCommand(dir, filepath.Join(dir, "lists"), candidate, zapretSettings{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := os.Stat(filepath.Join(dir, "bin", executable)); err != nil {
 				t.Fatal(err)
 			}
 		})

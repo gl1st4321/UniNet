@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"maps"
@@ -152,7 +153,11 @@ func prepareZapretLists(dir string, s zapretSettings) (string, error) {
 				content = append(content, []byte("\n"+ruTrackerHost+"\n")...)
 			}
 		}
-		if err := replaceFile(filepath.Join(lists, file), content); err != nil {
+		path := filepath.Join(lists, file)
+		if existing, err := os.ReadFile(path); err == nil && bytes.Equal(existing, content) {
+			continue
+		}
+		if err := replaceFile(path, content); err != nil {
 			return "", err
 		}
 	}

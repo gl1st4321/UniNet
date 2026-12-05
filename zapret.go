@@ -16,7 +16,10 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-var startLine = regexp.MustCompile(`(?i)^\s*start\s+.*?"%BIN%winws\.exe"\s+(.+)$`)
+var startLine = regexp.MustCompile(`(?i)^\s*start\s+.*?"%BIN%(winws2?\.exe)"\s+(.+)$`)
+var youtubeWSDefault = regexp.MustCompile(`(?im)^\s*if not exist "%YoutubeWSFile%" set "YoutubeWSRequestedMode=([a-z0-9-]+)"\s*$`)
+var youtubeWSMode = regexp.MustCompile(`(?im)^\s*call :youtube_ws_mode ([a-z0-9-]+)(?: "([^"]*)")?(?: "([^"]*)")?\s*$`)
+var youtubeWSTemplate = regexp.MustCompile(`(?im)^\s*set "(YoutubeWSOptions|YoutubeWSProfile)=(--[^\r\n]*)"\s*$`)
 var targetLine = regexp.MustCompile(`^\s*\w+\s*=\s*"(https://[^"]+)"\s*$`)
 
 func splitPrevious(value string) (string, string, bool) {
@@ -37,20 +40,25 @@ func strategies(dir string) []string {
 	return list
 }
 
-func zapretArguments(dir, lists, name string, settings zapretSettings) ([]string, error) {
+func zapretCommand(dir, lists, name string, settings zapretSettings) (string, []string, error) {
 	content, err := os.ReadFile(filepath.Join(dir, name))
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
+	var executable string
 	var lines []string
 	for _, line := range strings.Split(string(content), "\n") {
 		line = strings.TrimSpace(strings.TrimPrefix(line, "\ufeff"))
-		if len(lines) == 0 {
+		if line == "" {
+			// Flowseal separates continued sections with blank lines.
+			continue
+		}
+		if executable == "" {
 			match := startLine.FindStringSubmatch(line)
 			if match == nil {
 				continue
 			}
-			line = match[1]
+			executable, line = strings.ToLower(match[1]), match[2]
 		}
 		lines = append(lines, strings.TrimSpace(strings.TrimSuffix(line, "^")))
 		if !strings.HasSuffix(line, "^") {
@@ -58,27 +66,70 @@ func zapretArguments(dir, lists, name string, settings zapretSettings) ([]string
 		}
 	}
 	if len(lines) == 0 {
-		return nil, errors.New("команда winws не найдена в стратегии")
+		return "", nil, errors.New("команда winws или winws2 не найдена в стратегии")
+	}
+	command := strings.Join(lines, " ")
+	if executable == "winws2.exe" && strings.Contains(command, "%YoutubeWS") {
+		options, profile, err := zapretYoutubeWS(dir)
+		if err != nil {
+			return "", nil, err
+		}
+		command = strings.NewReplacer("%YoutubeWSOptions%", options, "%YoutubeWSProfile%", profile).Replace(command)
 	}
 	tcp, udp := settings.gamePorts()
 	expander := strings.NewReplacer(
 		"%BIN%", filepath.Join(dir, "bin")+string(os.PathSeparator),
 		"%LISTS%", lists+string(os.PathSeparator),
+		"%LUA%", filepath.Join(dir, "lua")+string(os.PathSeparator),
 		"%GameFilterTCP%", tcp, "%GameFilterUDP%", udp,
 	)
-	args, err := windows.DecomposeCommandLine("winws " + expander.Replace(strings.Join(lines, " ")))
+	args, err := windows.DecomposeCommandLine(executable + " " + expander.Replace(command))
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	if len(args) < 2 {
-		return nil, errors.New("пустая стратегия")
+		return "", nil, errors.New("пустая стратегия")
 	}
 	for _, arg := range args[1:] {
 		if !strings.HasPrefix(arg, "--") || strings.Contains(arg, "%") {
-			return nil, errors.New("неподдерживаемый параметр стратегии")
+			return "", nil, errors.New("неподдерживаемый параметр стратегии")
 		}
 	}
-	return args[1:], nil
+	return executable, args[1:], nil
+}
+
+// Read the release's declarative defaults without executing service.bat.
+func zapretYoutubeWS(dir string) (options, profile string, err error) {
+	service, err := os.ReadFile(filepath.Join(dir, "service.bat"))
+	if err != nil {
+		return "", "", err
+	}
+	body := string(service)
+	def := youtubeWSDefault.FindStringSubmatch(body)
+	if def == nil {
+		return "", "", errors.New("режим YouTube WS не найден в service.bat")
+	}
+	if strings.EqualFold(def[1], "disabled") {
+		return "", "", nil
+	}
+	for _, mode := range youtubeWSMode.FindAllStringSubmatch(body, -1) {
+		if !strings.EqualFold(mode[1], def[1]) {
+			continue
+		}
+		for _, setting := range youtubeWSTemplate.FindAllStringSubmatch(body, -1) {
+			switch strings.ToLower(setting[1]) {
+			case "youtubewsoptions":
+				options = strings.TrimSpace(setting[2] + " " + mode[3])
+			case "youtubewsprofile":
+				profile = strings.ReplaceAll(setting[2], "%YoutubeWSActions%", mode[2])
+			}
+		}
+		if options != "" && profile != "" {
+			return options, profile, nil
+		}
+		break
+	}
+	return "", "", errors.New("не удалось прочитать профиль YouTube WS из service.bat")
 }
 
 func (e *engine) launchZapret(dir, strategy, log string) (*worker, error) {
@@ -90,11 +141,12 @@ func (e *engine) launchZapret(dir, strategy, log string) (*worker, error) {
 }
 
 func launchZapret(ctx context.Context, dir, lists, strategy, log string, settings zapretSettings) (*worker, error) {
-	args, err := zapretArguments(dir, lists, strategy, settings)
+	executable, args, err := zapretCommand(dir, lists, strategy, settings)
 	if err != nil {
 		return nil, err
 	}
-	w, err := startWorker(ctx, filepath.Join(dir, "bin"), filepath.Join(dir, "bin", "winws.exe"), log, args...)
+	bin := filepath.Join(dir, "bin")
+	w, err := startWorker(ctx, bin, filepath.Join(bin, executable), log, args...)
 	if err != nil {
 		return nil, err
 	}

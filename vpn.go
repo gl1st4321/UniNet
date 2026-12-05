@@ -317,7 +317,7 @@ func vpnConfig(p profile, rules routing) ([]byte, error) {
 	)
 	final := "proxy"
 	if rules.Mode == "all" && rules.ZapretDirect {
-		list = append(list, map[string]any{"process_name": []string{"Discord.exe", "DiscordCanary.exe", "DiscordPTB.exe", "winws.exe"}, "action": "route", "outbound": "direct"})
+		list = append(list, map[string]any{"process_name": []string{"Discord.exe", "DiscordCanary.exe", "DiscordPTB.exe", "winws.exe", "winws2.exe"}, "action": "route", "outbound": "direct"})
 	}
 	if rules.Mode == "all" && rules.TelegramDirect {
 		list = append(list, map[string]any{"process_name": []string{"Telegram.exe", "TgWsProxy_windows.exe"}, "action": "route", "outbound": "direct"})
