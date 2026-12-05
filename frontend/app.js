@@ -1615,6 +1615,55 @@ listenImportProgress();
 window.addEventListener("wails:ready", listenImportProgress);
 window.addEventListener("wails:ready", refresh);
 window.addEventListener("wails:ready", refreshWarp);
+const updateStatus = $("#app-update-status");
+const checkUpdateButton = $("#check-app-update");
+const installUpdateButton = $("#install-app-update");
+const updateShortcut = $("#app-update-shortcut");
+let startedUpdateChecks = false;
+
+async function checkAppUpdate() {
+  const app = bridge();
+  if (!app?.CheckAppUpdate || checkUpdateButton.disabled) return;
+  checkUpdateButton.disabled = installUpdateButton.disabled = true;
+  updateStatus.textContent = "Проверяем обновления…";
+  try {
+    const result = await app.CheckAppUpdate();
+    updateShortcut.hidden = installUpdateButton.hidden = !result.version;
+    updateStatus.textContent = result.version
+      ? `Доступна версия ${result.version}. Установлена ${result.current}.`
+      : `Установлена актуальная версия ${result.current}.`;
+  } catch (err) {
+    updateStatus.textContent = `Не удалось проверить обновления. ${errorText(err)}`;
+  } finally {
+    checkUpdateButton.disabled = installUpdateButton.disabled = false;
+  }
+}
+
+function startUpdateChecks() {
+  if (startedUpdateChecks || !bridge()?.CheckAppUpdate) return;
+  startedUpdateChecks = true;
+  void checkAppUpdate();
+  setInterval(checkAppUpdate, 6 * 60 * 60 * 1000);
+}
+
+checkUpdateButton.addEventListener("click", checkAppUpdate);
+updateShortcut.addEventListener("click", () => {
+  showPage("settings", true);
+  $("#app-updates").scrollIntoView({ block: "nearest" });
+  installUpdateButton.focus({ preventScroll: true });
+});
+installUpdateButton.addEventListener("click", async () => {
+  checkUpdateButton.disabled = installUpdateButton.disabled = true;
+  updateStatus.textContent = "Скачиваем установщик. Windows запросит подтверждение.";
+  try {
+    await bridge().InstallAppUpdate();
+  } catch (err) {
+    updateStatus.textContent = `Не удалось запустить обновление. ${errorText(err)}`;
+    checkUpdateButton.disabled = installUpdateButton.disabled = false;
+  }
+});
+window.addEventListener("wails:ready", startUpdateChecks);
+startUpdateChecks();
 window.addEventListener("wails:ready", () => {
   if (currentPage === "settings") {
     void readStartup();

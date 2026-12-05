@@ -57,6 +57,8 @@ type App struct {
 	importMu    sync.Mutex
 	importID    string
 	importStop  context.CancelFunc
+	updateMu    sync.Mutex
+	updateAsset releaseAsset
 }
 
 func (a *App) startup(ctx context.Context) { a.ctx = ctx }

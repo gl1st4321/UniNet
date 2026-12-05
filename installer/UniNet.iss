@@ -1,13 +1,17 @@
+#define VersionFile FileOpen(SourcePath + "..\VERSION")
+#define UniNetVersion Trim(FileRead(VersionFile))
+#expr FileClose(VersionFile)
+
 [Setup]
 AppId=UniNet.Network.Desktop
 AppName=UniNet
-AppVersion=0.1.17
+AppVersion={#UniNetVersion}
 AppPublisher=gl1st4321
 DefaultDirName={autopf64}\UniNet
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 OutputDir=..\dist
-OutputBaseFilename=UniNet-Setup-0.1.17
+OutputBaseFilename=UniNet-Setup-{#UniNetVersion}
 SetupIconFile=..\frontend\uninet.ico
 Compression=lzma2
 SolidCompression=yes
@@ -26,7 +30,7 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"
 
 [Files]
-Source: "..\dist\UniNet-0.1.17.exe"; DestDir: "{app}"; DestName: "UniNet.exe"; Flags: ignoreversion
+Source: "..\dist\UniNet-{#UniNetVersion}.exe"; DestDir: "{app}"; DestName: "UniNet.exe"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\UniNet"; Filename: "{app}\UniNet.exe"

@@ -7,17 +7,17 @@
 <p align="center"><strong>VPN, Zapret, Telegram-прокси и DNS в одном приложении для Windows</strong></p>
 
 <p align="center">
-  <a href="https://github.com/gl1st4321/UniNet/releases/download/v0.1.17/UniNet-Setup-0.1.17.exe"><img src="./docs/download-windows.svg" width="242" height="46" alt="Скачать для Windows"></a>
+  <a href="https://github.com/gl1st4321/UniNet/releases/download/v0.1.18/UniNet-Setup-0.1.18.exe"><img src="./docs/download-windows.svg" width="242" height="46" alt="Скачать для Windows"></a>
 </p>
 
 <p align="center">
-  Windows 10 / 11 · x64 · <a href="https://github.com/gl1st4321/UniNet/releases/tag/v0.1.17">Версия 0.1.17</a><br>
+  Windows 10 / 11 · x64 · <a href="https://github.com/gl1st4321/UniNet/releases/tag/v0.1.18">Версия 0.1.18</a><br>
   <a href="https://github.com/gl1st4321/UniNet/releases/latest">Последний релиз</a> · <a href="#установка">Установка</a> · <a href="./GUIDES.md">Гайды</a>
 </p>
 
 ## Установка
 
-1. Скачайте [UniNet-Setup-0.1.17.exe](https://github.com/gl1st4321/UniNet/releases/download/v0.1.17/UniNet-Setup-0.1.17.exe).
+1. Скачайте [UniNet-Setup-0.1.18.exe](https://github.com/gl1st4321/UniNet/releases/download/v0.1.18/UniNet-Setup-0.1.18.exe).
 2. Запустите установщик и подтвердите запрос Windows. Права администратора нужны для установки сетевой службы UniNet.
 3. Откройте UniNet из меню «Пуск». Для VPN откройте вкладку **VPN**, вставьте подписку или ключ, выберите сервер и нажмите **Подключить**. Остальные модули включаются на главном экране.
 
@@ -55,7 +55,8 @@ VPN работает на sing-box и использует ваш сервер �
 ```powershell
 go generate ./...
 go test ./...
-go build -trimpath -tags production -ldflags '-s -w -H=windowsgui' -o dist/UniNet-0.1.17.exe .
+$version = (Get-Content VERSION -Raw).Trim()
+go build -trimpath -tags production -ldflags '-s -w -H=windowsgui' -o "dist/UniNet-$version.exe" .
 ISCC.exe installer/UniNet.iss
 ```
 

@@ -292,6 +292,14 @@
     </section>
     <section id="settings" hidden>
       <div class="heading"><h1>Настройки</h1></div>
+      <div class="panel settings-panel" id="app-updates">
+        <h2>Обновление UniNet</h2>
+        <p class="secondary" id="app-update-status" role="status">Ожидаем проверку обновлений</p>
+        <div class="actions section-actions">
+          <button type="button" class="quiet" id="check-app-update">Проверить обновления</button>
+          <button type="button" class="primary" id="install-app-update" hidden>Скачать и установить</button>
+        </div>
+      </div>
       <div class="panel settings-panel">
         <h2>Окно и запуск</h2>
         <label class="field">Запускать вместе с Windows <span class="switch"><input type="checkbox" id="startup-enabled" disabled><span></span></span></label>
@@ -333,7 +341,7 @@
     </section>
   </main>
   </div>
-  <footer class="bottom"><div class="health" id="service-status" role="status"><span class="dot"></span><span>Проверяем службу Windows</span></div><span class="credit">by gl1st4321</span><span id="active-status">UniNet</span></footer>
+  <footer class="bottom"><div class="health" id="service-status" role="status"><span class="dot"></span><span>Проверяем службу Windows</span></div><button type="button" class="quiet" id="app-update-shortcut" hidden>Обновление UniNet</button><span class="credit">by gl1st4321</span><span id="active-status">UniNet</span></footer>
   <aside class="notice" id="notice-card" hidden>
     <p id="notice" role="status"></p>
     <button type="button" id="cancel-import" hidden>Отменить</button>
